@@ -18,6 +18,7 @@ compat shims + mono/invert filter rules + splash styles.
 | Day/night decision | `checkIsNight` (~L97) |
 | Fake time / day playback | `fakeTime`, `playingDay`, and playback effect near `HomeContent` state |
 | Mono class toggling | mono `useEffect` (~L715) toggles `html.mono` / `html.invert` |
+| Snow depth | `useSnowDepth()` at top of `HomeContent` → `snowDepth`/`snowUnit` props to `CurrentWeather` (polls `/api/ha/snow`; HA add-on only) |
 | Avoid mono flash pre-paint | `layout.tsx` inline `<script>` |
 
 ## CACHE CONTRACTS (localStorage)

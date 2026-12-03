@@ -43,7 +43,11 @@ Directories without their own file (covered here):
 
 - `constants/data.ts` — `fakeWeather` fixtures for the spoof-weather feature
   (note: stale 2024 sunrise/sunset timestamps).
-- `types/index.ts` — shared types. `lib/utils.ts`, `hooks/` — pure helpers.
+- `types/index.ts` — shared types. `lib/utils.ts` — pure helpers;
+  `lib/snow.ts` — `normalizeSnowDepth` (shared server+client validation:
+  positive numeric depth + `in`/`cm`/`mm` unit, else `{depth:null,unit:''}`).
+- `hooks/` — mostly pure (`useRandomInterval`), plus `useSnowDepth.ts` which
+  polls `/api/ha/snow` every 60s (abortable, 10s timeout) → `{depth,unit}`.
 
 ## Running the dev server
 
@@ -64,7 +68,7 @@ Vitest + React Testing Library (jsdom). Config: `vitest.config.ts`
 (jest-dom + matchMedia/ResizeObserver polyfills). Tests live in `test/**`.
 
 ```bash
-npm test          # vitest run  (125 tests, 12 files)
+npm test          # vitest run  (166 tests, 14 files)
 npm run test:watch
 npm run lint      # next lint
 ```
@@ -73,7 +77,8 @@ Coverage / conventions:
 - `test/lib/utils.test.ts` — all pure functions. Tests lock in **actual**
   behavior, incl. quirks (`roundTo` uses bitwise `^`, `getTemp` uses 273 vs
   273.15) — don't "correct" the asserted values to match the math.
-- `test/hooks` — `useRandomInterval` with `vi.useFakeTimers()`.
+- `test/hooks` — `useRandomInterval` with `vi.useFakeTimers()`;
+  `useSnowDepth.test.tsx` mocks `fetch` (poll/abort/invalid-payload → `null`).
 - `test/components/svg.test.tsx` — Sun/Moon/Cloud/Raining/ThunderCloud:
   assert SVG `fill`/structure (incl. the `inverted` grey-vs-color logic).
 - `test/components/ui.test.tsx` — Loading/DateTime/CurrentWeather/WeeklyWeather.
@@ -85,6 +90,8 @@ Coverage / conventions:
   — MT v2 + portals/floating-ui don't render cleanly in jsdom.
 - `test/api/routes.test.ts` — `pages/api/awn` & `switchbot` with
   `ambient-weather-api`/`fetch`/`uuid` mocked.
+- `test/api/snow.test.ts` — `pages/api/ha/snow` with `SUPERVISOR_TOKEN`/`fetch`
+  stubbed; asserts no token/attribute/upstream body ever reaches the client.
 - `test/app/page.test.tsx` — smoke only (heavy children + `next/navigation`
   stubbed); asserts the loading splash mounts.
 - `test/components/weatherAppCard.test.ts` — regression test for the HA

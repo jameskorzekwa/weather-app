@@ -33,6 +33,7 @@ settings.tsx          # MT Dialog config modal
 | Add a weather family | new `backgrounds/x.tsx` + add its id list to `background.tsx` |
 | Local-sensor temp override | `currentWeather.tsx` — `tempSensor` lat/lon match to 3dp overrides `temp` |
 | HA sunrise/sunset display | `currentWeather.tsx` prefers `haSunrise/haSunset` over `current.*` |
+| Snow depth display | `currentWeather.tsx` — `snowDepth`/`snowUnit` props → `normalizeSnowDepth` (`@/lib/snow`); renders a `wi-snowflake-cold` chip beside H/L only when depth > 0 (H/L row is now `flex-wrap`) |
 | Lightning timing | `thunderstom.tsx` — `useRandomInterval` 60s–300s + re-arm effect |
 
 ## GOTCHAS
