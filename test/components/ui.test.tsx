@@ -52,6 +52,33 @@ const current: Current = {
 };
 
 describe('CurrentWeather', () => {
+    it('shows calibrated snow beside H/L with matching size and wrapping', () => {
+        render(<CurrentWeather location={location} current={current} isNight={false} snowDepth={6.5} snowUnit="in" />);
+        const snow = screen.getByLabelText('Snow depth: 6.5 in');
+        expect(snow).toHaveTextContent('6.5 in');
+        expect(snow).not.toHaveTextContent('Snow');
+        const sunRow = snow.parentElement?.nextElementSibling;
+        expect(sunRow).toHaveClass('justify-center', 'gap-6');
+        expect(sunRow).not.toHaveClass('justify-between', 'grow');
+        expect(sunRow).not.toHaveStyle({ width: '100%' });
+        expect(snow).toHaveClass('text', 'text-3xl', 'sm:text-5xl', 'whitespace-nowrap');
+        expect(snow.parentElement).toHaveClass('flex-wrap', 'text-3xl', 'sm:text-5xl');
+        expect(snow.querySelector('.wi-snowflake-cold')).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getByText('H 80°').parentElement).toBe(snow.parentElement);
+    });
+
+    it.each([0, -1, NaN, Infinity, undefined, null, 'unknown'])('hides invalid snow %s', (depth) => {
+        render(<CurrentWeather location={location} current={current} isNight={false} snowDepth={depth as number | undefined} snowUnit="in" />);
+        expect(screen.queryByLabelText(/^Snow depth:/)).not.toBeInTheDocument();
+    });
+
+    it('preserves known units and hides unknown units', () => {
+        const { rerender } = render(<CurrentWeather location={location} current={current} isNight={false} snowDepth={6.5} snowUnit="cm" />);
+        expect(screen.getByLabelText('Snow depth: 6.5 cm')).toBeInTheDocument();
+        rerender(<CurrentWeather location={location} current={current} isNight={false} snowDepth={6.5} snowUnit="<script>" />);
+        expect(screen.queryByLabelText(/^Snow depth:/)).not.toBeInTheDocument();
+    });
+
     it('shows current temp, description and H/L', () => {
         render(
             <CurrentWeather

@@ -2,6 +2,7 @@
 import '@/css/weather-icons.css';
 import { Current, Location, TempSensor } from '@/types';
 import moment from 'moment-timezone';
+import { normalizeSnowDepth } from '@/lib/snow';
 
 interface Props {
     location: Location;
@@ -10,6 +11,8 @@ interface Props {
     tempSensor?: TempSensor;
     haSunrise?: number;
     haSunset?: number;
+    snowDepth?: number | null;
+    snowUnit?: string;
 }
 
 export default function CurrentWeather({
@@ -18,8 +21,11 @@ export default function CurrentWeather({
     isNight,
     tempSensor,
     haSunrise,
-    haSunset
+    haSunset,
+    snowDepth,
+    snowUnit
 }: Props) {
+    const snow = normalizeSnowDepth(snowDepth, snowUnit);
     let temp = current.temp;
     if (
         tempSensor?.lat.toFixed(3) === location.lat.toFixed(3) &&
@@ -47,14 +53,22 @@ export default function CurrentWeather({
                     </div>
                     <div
                         style={{ width: '100%' }}
-                        className="text flex grow flex-row items-center justify-around gap-2 text-3xl sm:text-5xl"
+                        className="text flex grow flex-row flex-wrap items-center justify-around gap-x-6 gap-y-2 text-3xl sm:gap-x-8 sm:text-5xl"
                     >
-                        <div>H {Math.max(current.max_temp, temp)}°</div>
-                        <div>L {Math.min(current.min_temp, temp)}°</div>
+                        <div className="whitespace-nowrap">H {Math.max(current.max_temp, temp)}°</div>
+                        <div className="whitespace-nowrap">L {Math.min(current.min_temp, temp)}°</div>
+                        {snow.depth !== null && (
+                            <div
+                                className="text flex items-center gap-2 whitespace-nowrap text-3xl sm:text-5xl"
+                                aria-label={`Snow depth: ${snow.depth} ${snow.unit}`}
+                            >
+                                <i className="wi wi-snowflake-cold" aria-hidden="true" />
+                                <span>{snow.depth} {snow.unit}</span>
+                            </div>
+                        )}
                     </div>
                     <div
-                        style={{ width: '100%' }}
-                        className="text flex grow flex-row items-center justify-between gap-3 text-3xl sm:gap-4 sm:text-5xl"
+                        className="text flex flex-row items-center justify-center gap-6 text-3xl sm:text-5xl"
                     >
                         <div className="flex flex-row gap-2">
                             <i
