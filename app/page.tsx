@@ -52,6 +52,7 @@ import Alerts from '@/components/alerts';
 import { Device } from 'ambient-weather-api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLocationCrosshairs } from '@fortawesome/free-solid-svg-icons';
+import useSnowDepth from '@/hooks/useSnowDepth';
 
 if (typeof window !== 'undefined') {
     const { fetch: originalFetch } = window;
@@ -76,6 +77,7 @@ if (typeof window !== 'undefined') {
 }
 
 function HomeContent() {
+    const snow = useSnowDepth();
     const [alerts, setAlerts] = useState<{ id: string; msg: string }[]>([]);
     const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
     const [isNight, setIsNight] = useState<boolean | undefined>();
@@ -870,6 +872,8 @@ function HomeContent() {
                             tempSensor={tempSensor}
                             haSunrise={haSunrise}
                             haSunset={haSunset}
+                            snowDepth={snow.depth}
+                            snowUnit={snow.unit}
                         />
                         <WeeklyWeather forecast={forecast} />
                     </div>

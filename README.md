@@ -16,6 +16,15 @@ reset on reload. The same build runs in two places:
 
 Both modes share the exact same Next.js source — there is no fork.
 
+Inside the Home Assistant add-on, calibrated snow depth from
+`sensor.front_yard_snow_depth_sensor_snow_depth` appears beside the high/low
+temperatures with a snowflake, matching their size; sunrise and sunset stay
+together in a compact centered row underneath. It refreshes every 60 seconds,
+preserves the sensor's `in`, `cm`, or `mm` unit, and appears only for finite,
+positive readings. Zero, invalid, unavailable, or failed readings hide it;
+readings are never persisted locally. The fixed server-side proxy keeps the
+Supervisor token private; outside the add-on the indicator stays hidden.
+
 ## API keys you'll need
 
 Most providers are optional. The shortest path to a working install is
