@@ -67,7 +67,10 @@
   }
 
   function onWeatherDashboard() {
-    return location.pathname.indexOf(DASH) === 0;
+    // Only the embed view needs this card. The sibling snow-sensor view does
+    // not contain it, and must not be bounced or reloaded when the module is
+    // unavailable.
+    return location.pathname === DASH || location.pathname === DASH + "/";
   }
 
   function dashboardBroken() {
@@ -75,19 +78,13 @@
     // 1) The card's custom element isn't defined — either its module hasn't
     //    loaded yet (a first-render race) or it failed to load entirely.
     if (!customElements.get("weather-app-card")) return true;
-    // 2) An error card is rendered where our card should be.
+    // 2) An error card is rendered where our card should be. HA's error text
+    // lives in the error card's shadow root, so `err.textContent` is commonly
+    // empty even though the screen says "Configuration error". The weather
+    // embed view has only one card: if it is an error card instead of our
+    // actual element, it is broken regardless of the displayed message.
     var err = deepFind(document, "hui-error-card");
-    if (err) {
-      var t = (err.textContent || "").toLowerCase();
-      if (
-        t.indexOf("weather-app-card") !== -1 ||
-        t.indexOf("configuration error") !== -1 ||
-        t.indexOf("custom element") !== -1
-      ) {
-        return true;
-      }
-    }
-    return false;
+    return !!err && !deepFind(document, "weather-app-card");
   }
 
   // Tell Home Assistant's SPA router the location changed, so it re-resolves
